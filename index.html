@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>슈가드 - 슈슈가 우리 반 수업을 지켜 줘요</title>
+<meta name="claude:search" content="슈가드 교사용 수업 관리 화면. 교사로 가입해 학생 명단을 관리하고, 수업 코드를 만들어 학생 디벗 접속 현황과 이탈 알림, 학생 화면을 보며 전체 잠금, 전체화면, 허용 사이트를 조절한다. 민트 하늘과 분홍 솜사탕 구름, 강아지 마스코트가 있는 파스텔 대시보드. 수업 관제, 클래스룸 매니지먼트 도구.">
+<meta name="description" content="수업 코드로 입장하는 디벗 수업 관리 도구, 슈가드">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap head">
+    <img class="shushu" src="shushu.png" alt="마스코트 슈슈">
+    <div class="brand">
+      <h1>슈가드</h1>
+      <p>슈슈가 우리 반 수업을 지켜 줘요!! <span id="class-title"></span></p>
+      <p class="who"><span id="who"></span> <button type="button" id="btn-logout" class="btn small ghost-light" hidden>로그아웃</button></p>
+    </div>
+    <div class="codebox" id="codebox" hidden>
+      <div>수업 코드</div>
+      <div class="code" id="code" aria-live="polite"></div>
+      <div>학생 디벗에서 슈가드 아이콘을 눌러요</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="demo-banner" class="banner" role="status" hidden><b>체험 모드예요.</b> 예시 학생으로 화면을 미리 써 볼 수 있어요. 실제 디벗은 연결되지 않고, 화면 보기도 예시 그림이에요.</p>
+
+  <section id="view-login" hidden>
+    <h2>선생님 로그인</h2>
+    <p>구글 계정으로 로그인해요. 어떤 구글 계정이든 괜찮고, 노트북·태블릿 어디서든 돼요.</p>
+    <button type="button" id="btn-login" class="btn primary">구글 계정으로 로그인</button>
+    <p class="muted">학생 디벗에 슈가드를 넣으려면 <a href="install.html">확장 프로그램 설치하기</a>를 눌러요.</p>
+  </section>
+
+  <section id="view-signup" hidden>
+    <h2>교사로 가입하기</h2>
+    <div class="panel info">
+      <p><b>슈가드로 할 수 있는 일</b></p>
+      <ul>
+        <li>수업을 열면 코드가 나와요. 학생이 구글 계정으로 코드를 넣으면 이름이 자동으로 떠요.</li>
+        <li>학생은 선생님 수업에 처음 들어올 때 <b>가입 수락</b>을 눌러요. 수락한 학생만 선생님 명단에 들어와요.</li>
+        <li>수업 중에는 디벗 잠금, 전체화면, 허용 사이트, 화면 보기를 쓸 수 있어요.</li>
+        <li>화면을 보는 동안 학생 디벗에는 "선생님이 화면을 보고 있어요"가 표시돼요.</li>
+      </ul>
+    </div>
+    <form id="form-signup" class="form">
+      <label class="check"><input type="checkbox" id="in-agree"> 수업 목적으로만 쓰고, 학생과 학부모에게 미리 안내하겠습니다.</label>
+      <button type="submit" class="btn primary">교사로 가입</button>
+    </form>
+  </section>
+
+  <section id="view-home" hidden>
+    <div class="cols">
+      <section class="main-col">
+        <h2>수업 열기</h2>
+        <form id="form-create" class="form">
+          <label for="in-title">수업 이름</label>
+          <input id="in-title" maxlength="40" placeholder="예: 2학년 3반 기술·가정">
+          <label for="in-mins">수업 시간(분) — 이 시간이 지나면 잠금이 자동으로 풀려요</label>
+          <input id="in-mins" type="number" min="10" max="180" value="50">
+          <button type="submit" class="btn primary">수업 코드 만들기</button>
+        </form>
+      </section>
+      <aside class="side-col wide">
+        <section class="panel">
+          <h2>내 학생 명단 <span id="roster-count" class="count"></span></h2>
+          <p class="muted">가입을 수락한 학생이에요. ㄱㄴㄷ순으로 보여요.</p>
+          <div id="roster" class="roster"></div>
+        </section>
+        <button type="button" id="btn-leave" class="btn small dark">교사 탈퇴</button>
+        <p class="muted">탈퇴하면 학생 명단이 모두 지워져요.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-dash" hidden>
+    <div class="toolbar">
+      <button type="button" id="btn-lock" class="btn danger" aria-pressed="false">전체 잠금</button>
+      <button type="button" id="btn-full" class="btn warn" aria-pressed="false">전체화면 켜기</button>
+      <button type="button" id="btn-watch" class="btn ghost" aria-pressed="false">전체 화면 보기</button>
+      <button type="button" id="btn-more" class="btn ghost">10분 연장</button>
+      <span class="grow"></span>
+      <span id="count" class="count" aria-live="polite"></span>
+      <button type="button" id="btn-end" class="btn dark">수업 종료</button>
+    </div>
+    <p id="time-left" class="muted"></p>
+    <p id="watch-note" class="banner" role="status" hidden>화면 보기 중이에요. 학생 디벗에 "선생님이 화면을 보고 있어요"가 표시돼요. 화면은 저장하지 않아요.</p>
+
+    <div class="cols">
+      <section class="main-col">
+        <h2>우리 반 디벗</h2>
+        <p class="muted">이름을 누르면 그 학생 화면을 크게 볼 수 있어요.</p>
+        <div id="students" class="grid"></div>
+      </section>
+      <aside class="side-col">
+        <section class="panel">
+          <h2>이탈 알림</h2>
+          <div id="events" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+          <h2>허용 사이트</h2>
+          <div id="allow-list"></div>
+          <form id="form-allow" class="row">
+            <label for="in-allow" class="sr">허용할 사이트 주소</label>
+            <input id="in-allow" placeholder="classroom.google.com">
+            <button type="submit" class="btn small primary">추가</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>잠금 문구</h2>
+          <form id="form-message" class="row">
+            <label for="in-message" class="sr">잠금 화면에 보일 문구</label>
+            <input id="in-message" maxlength="60">
+            <button type="submit" class="btn small primary">저장</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-name" hidden>
+  <div class="viewer-box">
+    <div class="viewer-head">
+      <h2 id="viewer-name"></h2>
+      <span id="viewer-time" class="muted"></span>
+      <button type="button" id="btn-viewer-close" class="btn small primary">닫기</button>
+    </div>
+    <img id="viewer-img" alt="학생 화면" hidden>
+    <div id="viewer-wait" class="thumb empty big">화면을 기다리는 중이에요…</div>
+  </div>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<footer>
+  <p>수업 기록과 화면은 수업이 끝나면 모두 지워요. 화면은 선생님이 보는 동안에만 전송되고 저장하지 않아요. 학생 명단은 선생님이 지울 때까지 보관해요.</p>
+  <p><a href="install.html">확장 프로그램 설치하기</a> · <a href="privacy.html">개인정보 처리방침</a></p>
+  <p>© 2026 Google Certified Trainer &amp; Innovator Sujin Lee</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
